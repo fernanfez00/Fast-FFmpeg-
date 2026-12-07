@@ -1,0 +1,17 @@
+[package]
+name = "convertidor-video"
+version = "0.1.0"
+edition = "2021"
+description = "Convertidor de video/audio en Rust (usa FFmpeg como motor)"
+
+[[bin]]
+name = "convertidor"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
