@@ -1,50 +1,41 @@
-# Convertidor de video (Rust)
+# Convertidor Studio
 
-Convertidor de video y audio por línea de comandos escrito en Rust. Usa FFmpeg como motor.
+Conversor de video y audio con interfaz gráfica moderna, escrito en Rust (egui) y con **FFmpeg** como motor.
+Inspirado en HandBrake, Shutter Encoder y FFmpeg Batch AV Converter.
 
-## Formatos de salida
-`mp4`, `mkv`, `webm`, `avi`, `mov`, `mpg` (DVD), `gif`, `mp3`, `m4a`, `wav`, `flac`, `ogg`
+## Qué incluye
+- **Cola de trabajos** con arrastrar y soltar (archivos o carpetas completas), progreso, velocidad, tiempo restante y reintento.
+- **Ajustes por archivo**: pulsa ⚙ en un archivo de la cola para cambiar solo sus ajustes; sin selección editas los "ajustes por defecto" de los archivos nuevos. «Aplicar a todos los pendientes» copia los ajustes a toda la cola.
+- **Presets**: 15 predefinidos (Universal 1080p, H.265 compacto, WhatsApp, 10 MB, WebM, AV1, remux, MP3, FLAC, DVD NTSC/PAL, GIF…) y guarda los tuyos.
+- **Vídeo**: contenedor (MP4, MKV, WebM, MOV, AVI, TS, DVD, GIF), códec (H.264, H.265, AV1, VP9, MPEG-4, MPEG-2, ProRes o copiar), calidad constante / bitrate / **tamaño objetivo**, velocidad↔compresión, 10 bits.
+- **Aceleración por GPU** automática: NVIDIA NVENC (+ decodificación NVDEC), AMD AMF e Intel QuickSync. Si la GPU falla con un archivo, reintenta solo con CPU.
+- **Imagen**: resolución (alto fijo sin ampliar o ancho×alto), algoritmo de escala, FPS, velocidad, recorte de bordes, rotación/volteo, desentrelazar, reducir ruido, nitidez, brillo/contraste/saturación, **cortar fragmento** (inicio/fin).
+- **Audio**: códec (AAC, AC-3, MP3, Opus, Vorbis, FLAC, PCM, copiar, sin audio), bitrate, canales, frecuencia, ganancia, normalización EBU R128, todas las pistas.
+- **Subtítulos**: copiar pistas o incrustar un .srt/.ass; eliminar metadatos.
+- **DVD-Video (.mpg)**: NTSC/PAL, 16:9 / 4:3 / automático (con barras, sin deformar) y tamaño para DVD-5 / DVD-9.
+- **Avanzado**: argumentos extra de FFmpeg (antes y después de la entrada) y vista previa del comando generado.
+- **Salida**: carpeta, plantilla de nombre (`{name}`, `{codec}`, `{res}`), qué hacer si existe, trabajos en paralelo, acción al terminar (abrir carpeta / apagar), tamaño de la interfaz.
 
-## Uso
-```
-convertidor video.mkv                          # a mp4, calidad media
-convertidor -f webm -q alta -r 720 clip.mp4    # a webm, alta calidad, 720p
-convertidor -f mp3 pelicula.mp4 -o C:\Musica   # extraer audio
-convertidor                                    # modo interactivo (doble clic en Windows)
-```
-
-Opciones: `-f` formato, `-q` calidad (baja/media/alta), `-c` códec (h264/h265),
-`-r` alto en píxeles, `-o` carpeta de salida, `--cpu` fuerza CPU, `--ffmpeg` ruta a ffmpeg.
-
-## DVD (`-f mpg`)
-Genera MPEG-2 + AC-3 estéreo 48 kHz, compatible con DVD-Video (listo para autorizar con DVDStyler, etc.).
-- `--norma ntsc|pal`: 720x480 a 29.97 fps (por defecto) o 720x576 a 25 fps.
-- `--aspecto auto|16:9|4:3`: el modo auto elige según el video; nunca deforma la imagen (añade barras negras).
-- `--tamano <GB>`: calcula el bitrate para que el video llene ese tamaño (4.4 para DVD-5, 7.9 para DVD-9).
-  Pensado para una película por disco. Sin esta opción usa la calidad (baja 3500, media 5000, alta 7000 kbps).
-- Solo usa la primera pista de audio y no incluye subtítulos.
-
-Ejemplo: `convertidor -f mpg --tamano 4.4 pelicula.mkv`
-
-## Optimización de hardware (Ryzen 5 1600 + GTX 1650 Super)
-- **mp4 / mkv / mov**: usa la GPU (NVENC + decodificación NVDEC). Es varias veces más rápido
-  que la CPU y deja libre el Ryzen. Si la GPU falla con un archivo, reintenta solo con CPU.
-- **H.265**: `-c h265` da archivos más chicos (la 1650 Super lo soporta). H.264 es más compatible.
-- **webm (VP9)**: va por CPU con `row-mt`, tiles y todos los hilos disponibles. Es lento en un
-  Ryzen 5 1600; para rapidez usa mp4 o calidad `baja`.
-- **gif / audio**: CPU. El GIF usa paleta optimizada para mejor calidad.
-- La 1650 Super no tiene codificador AV1, por eso no se incluye.
-
-El programa busca `ffmpeg` junto al ejecutable y luego en el PATH.
-El .zip de Windows ya incluye `ffmpeg.exe`.
+Los ajustes se guardan solos en `%APPDATA%\ConvertidorStudio\config.json`.
 
 ## Compilar en GitHub
 1. Sube este proyecto a un repositorio.
-2. En la pestaña **Actions** se compila solo (Windows, Linux y macOS).
-3. Descarga el resultado en **Artifacts** al terminar el workflow.
-4. Para crear un Release: `git tag v0.1.0 && git push --tags`.
+2. En **Actions** se compila solo (Windows, y opcionalmente Linux y macOS).
+3. Descarga `convertidor-studio-windows.zip` en **Artifacts**: trae `convertidor-studio.exe`, el programa de consola `convertidor.exe` y `ffmpeg.exe`.
+4. Para publicar un Release: `git tag v0.2.0 && git push --tags`.
 
 ## Compilar en local
 ```
 cargo build --release
 ```
+Necesitas FFmpeg junto al programa o en el PATH (el zip de Windows ya lo incluye). En Linux hacen falta `libgtk-3-dev` y `pkg-config`.
+
+## Consejos de rendimiento (Ryzen 5 1600 + GTX 1650 Super)
+- H.264 / H.265 en MP4, MKV o MOV usan la GPU (varias veces más rápido que la CPU).
+- AV1 y VP9 van por CPU y son lentos en un Ryzen 5 1600; para rapidez prefiere H.264/H.265.
+- La 1650 Super no tiene codificador AV1 por hardware.
+- Con GPU conviene 1–2 trabajos a la vez; con CPU, 1.
+
+## Línea de comandos
+`convertidor.exe` es una versión sin ventana: `convertidor -f mp4 -q alta video.mkv` (usa `--ayuda`).
+`convertidor-studio --selftest archivo.mp4` ejecuta una batería de pruebas de todos los presets.

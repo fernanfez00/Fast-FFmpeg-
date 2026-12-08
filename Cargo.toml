@@ -1,14 +1,22 @@
 [package]
 name = "convertidor-video"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "Convertidor de video/audio en Rust (usa FFmpeg como motor)"
+description = "Convertidor Studio: conversor de video/audio con interfaz gráfica (usa FFmpeg como motor)"
+
+[[bin]]
+name = "convertidor-studio"
+path = "src/main.rs"
 
 [[bin]]
 name = "convertidor"
-path = "src/main.rs"
+path = "src/cli.rs"
 
 [dependencies]
+eframe = "0.27"
+rfd = "0.14"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 [profile.release]
 opt-level = 3
