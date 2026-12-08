@@ -21,7 +21,9 @@ Los ajustes se guardan solos en `%APPDATA%\ConvertidorStudio\config.json`.
 ## Compilar en GitHub
 1. Sube este proyecto a un repositorio.
 2. En **Actions** se compila solo (Windows, y opcionalmente Linux y macOS).
-3. Descarga `convertidor-studio-windows.zip` en **Artifacts**: trae `convertidor-studio.exe`, el programa de consola `convertidor.exe` y `ffmpeg.exe`.
+3. Descarga en **Artifacts** una de las dos versiones de Windows:
+   - `convertidor-studio-windows.zip`: trae `convertidor-studio.exe`, el programa de consola `convertidor.exe` y `ffmpeg.exe` (lista para usar).
+   - `convertidor-studio-windows-sin-ffmpeg.zip`: solo los programas, sin FFmpeg. Elige tu propio FFmpeg en la pestaña **Salida → FFmpeg → Examinar…** (o déjalo junto al .exe, o en el PATH).
 4. Para publicar un Release: `git tag v0.2.0 && git push --tags`.
 
 ## Compilar en local
